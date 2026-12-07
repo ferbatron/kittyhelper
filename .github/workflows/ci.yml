@@ -2,8 +2,8 @@ name: Checks and builds
 
 on:
   push:
-  pull_request:
-  workflow_dispatch:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -42,7 +42,6 @@ jobs:
   android:
     name: Android
     needs: quality
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -59,31 +58,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
       - run: npm ci
       - name: Set increasing build number
         run: echo "KITTY_BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - name: Restore release signing key
-        if: github.event_name != 'pull_request'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: node scripts/prepare-android-signing.cjs
       - run: npx expo prebuild --platform android --no-install
-      - name: Check Android debug build on pull requests
-        if: github.event_name == 'pull_request'
-        run: ./gradlew assembleDebug --no-daemon --max-workers=4
-        working-directory: android
       - name: Build signed release APK
-        if: github.event_name != 'pull_request'
         env:
           KITTY_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KITTY_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: ./gradlew assembleRelease --no-daemon --max-workers=4
         working-directory: android
       - name: Verify standalone APK and collect file
-        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           mkdir -p artifacts
@@ -93,7 +87,6 @@ jobs:
           node scripts/record-build.cjs android artifacts/KittyHelper-android.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: apk
-        if: github.event_name != 'pull_request'
         with:
           name: KittyHelper-Android-${{ github.run_number }}
           path: artifacts/*
@@ -101,7 +94,6 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Download instructions
-        if: github.event_name != 'pull_request'
         env:
           ARTIFACT_URL: ${{ steps.apk.outputs.artifact-url }}
         run: |
@@ -111,7 +103,6 @@ jobs:
   ios:
     name: iPhone
     needs: quality
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 60
     env:
@@ -131,19 +122,10 @@ jobs:
       - name: Set increasing build number
         run: echo "KITTY_BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - run: npx expo prebuild --platform ios
-      - name: Check iOS Simulator build on pull requests
-        if: github.event_name == 'pull_request'
-        run: >-
-          xcodebuild -workspace ios/KittyHelper.xcworkspace -scheme KittyHelper
-          -configuration Debug -sdk iphonesimulator
-          -destination 'generic/platform=iOS Simulator'
-          -derivedDataPath .tmp/ios-build CODE_SIGNING_ALLOWED=NO build
       - name: Archive release for a physical iPhone
-        if: github.event_name != 'pull_request'
         run: bash scripts/build-ios-release.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: ipa
-        if: github.event_name != 'pull_request'
         with:
           name: KittyHelper-iPhone-unsigned-${{ github.run_number }}
           path: artifacts/*
@@ -151,7 +133,6 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Download instructions
-        if: github.event_name != 'pull_request'
         env:
           ARTIFACT_URL: ${{ steps.ipa.outputs.artifact-url }}
         run: |

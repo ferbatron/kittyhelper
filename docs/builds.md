@@ -2,11 +2,9 @@
 
 ## Что происходит при push
 
-Workflow [Checks and builds](../.github/workflows/ci.yml) запускается на push, pull request и вручную. Проверки кода выполняются для всех веток. После успешных проверок:
+Workflow [Checks and builds](../.github/workflows/ci.yml) запускается только при push в `main`, включая слияние pull request в `main`. Сначала выполняются проверки кода и тесты, затем собираются release APK для Android и release IPA для физического iPhone.
 
-- **Push в `main`** или ручной Run workflow на `main`: release APK для Android и release IPA для физического iPhone.
-- **Pull request**: проверочные Android Debug и iOS Simulator сборки, без release-ключей и установочных артефактов.
-- **Push в остальные ветки**: только проверки кода; дорогие native-сборки не запускаются.
+Создание и обновление pull request, push в другие ветки и ручной Run workflow не запускают пайплайн.
 
 Новый push отменяет незавершённый запуск той же ветки. Android и iOS собираются независимо: отсутствие Android secrets не мешает iPhone job после quality. Сборки выполняются на GitHub runners, аккаунт Expo и Apple Developer Program для этого workflow не нужны. GitHub Actions имеет собственные условия бесплатного использования и лимиты, особенно для приватных репозиториев: [billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 

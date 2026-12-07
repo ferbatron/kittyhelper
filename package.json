@@ -18,6 +18,8 @@
     "test:ci": "jest --runInBand",
     "test:contracts": "jest --runInBand --testPathPatterns=contracts",
     "test:e2e": "maestro test e2e",
+    "test:build": "node --test tests/build/*.test.cjs && python -m unittest discover -s tests/build -p test_*.py",
+    "android:key": "node scripts/create-android-key.cjs",
     "doctor": "expo-doctor",
     "assets": "python scripts/prepare_assets.py",
     "postinstall": "node scripts/prepare-workbook-worker.cjs"

@@ -2,6 +2,9 @@ import type { ExpoConfig } from 'expo/config';
 
 const variant = process.env.APP_VARIANT ?? 'production';
 const suffix = variant === 'development' ? '.dev' : variant === 'preview' ? '.preview' : '';
+const buildNumber = Number(process.env.KITTY_BUILD_NUMBER ?? '1');
+if (!Number.isInteger(buildNumber) || buildNumber < 1 || buildNumber > 2100000000)
+  throw new Error('KITTY_BUILD_NUMBER must be an integer between 1 and 2100000000');
 
 const config: ExpoConfig = {
   name: suffix ? `KittyHelper ${variant === 'development' ? 'Dev' : 'Preview'}` : 'KittyHelper',
@@ -14,11 +17,13 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   ios: {
     bundleIdentifier: `app.kittyhelper.mobile${suffix}`,
+    buildNumber: String(buildNumber),
     supportsTablet: true,
     infoPlist: { CFBundleAllowMixedLocalizations: true },
   },
   android: {
     package: `app.kittyhelper.mobile${suffix}`,
+    versionCode: buildNumber,
     allowBackup: false,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
@@ -49,6 +54,7 @@ const config: ExpoConfig = {
     ],
     './plugins/withPrivateData',
     './plugins/withWindowsCMake',
+    './plugins/withAndroidReleaseSigning',
   ],
   experiments: { typedRoutes: true },
 };

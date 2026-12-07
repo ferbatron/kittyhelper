@@ -6,10 +6,10 @@ Pod::Spec.new do |s|
   s.summary = 'Local KittyHelper platform adapters'
   s.description = 'Backup exclusion and platform integration for KittyHelper.'
   s.author = 'KittyHelper'
-  s.homepage = 'https://example.invalid/kittyhelper'
+  s.homepage = 'https://github.com/ferbatron/kittyhelper'
   s.license = { :type => 'UNLICENSED' }
   s.platforms = { :ios => '16.0' }
-  s.source = { :git => '' }
+  s.source = { :git => 'https://github.com/ferbatron/kittyhelper.git' }
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
   s.source_files = '**/*.{h,m,mm,swift}'

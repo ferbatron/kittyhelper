@@ -5,6 +5,9 @@ web-build/
 coverage/
 .cache/
 .tmp/
+.secrets/
+__pycache__/
+*.pyc
 /android/
 /ios/
 modules/**/android/build/

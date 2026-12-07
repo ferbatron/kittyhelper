@@ -50,7 +50,56 @@ npm ci
 npm run ios
 ```
 
-На Windows iOS нативно не собирается. Конфигурация EAS находится в `eas.json`: после настройки собственного Expo-проекта можно использовать `eas build --platform ios --profile development`. Для установки на физический iPhone потребуются соответствующая подпись и Apple Developer account. Облачная сборка — инструмент разработки; работающее приложение от неё не зависит.
+На Windows используй **GitHub Actions → IPA → Sideloadly** по инструкции ниже. Для этого варианта Mac и платная Apple Developer Program не нужны; бесплатную подпись необходимо продлевать.
+
+## Собрать Android и iPhone через GitHub
+
+1. Один раз открой **GitHub → репозиторий → Settings → Secrets and variables → Actions → New repository secret**.
+2. Добавь три значения из локального `.secrets/github-android-secrets.json`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Если ключ ещё нигде не создавался — `npm run android:key`; иначе восстанови прежний из резервной копии. Сохрани приватную копию папки `.secrets`; для обновлений ключ нельзя менять.
+3. Отправь изменения в ветку **`main`**. После проверок CI соберёт Android release APK и неподписанный release IPA для настоящего iPhone. EAS для этого не нужен.
+4. Открой **Actions → Checks and builds → нужный запуск → Artifacts**. Скачай нужный ZIP и распакуй его. Артефакты хранятся **14 дней**; внутри приложения уже есть JS, Metro для работы не нужен.
+
+В pull request CI проверяет код и native-сборки; на push в остальные ветки — только код. У GitHub Actions есть [лимиты бесплатного использования](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+### Android: установить APK
+
+1. Из артефакта `KittyHelper-Android-…` возьми **`KittyHelper-android.apk`**.
+2. Отправь APK на телефон, открой его и разреши установку из выбранного источника.
+3. Для новой версии установи новый APK **поверх старой**, не удаляя приложение. Нужен тот же ключ подписи. Локальная debug-версия подписана другим ключом и поверх неё такой APK не установится.
+
+Чтобы собрать APK локально на Windows вместо GitHub, после настройки Android SDK/JDK выполни:
+
+```powershell
+npx expo prebuild --platform android --no-install
+.\android\gradlew.bat -p android assembleRelease
+```
+
+Файл: `android/app/build/outputs/apk/release/app-release.apk`. Без настройки release-подписи локальный шаблон использует тестовый ключ; для постоянных обновлений используй подписанные APK из GitHub.
+
+### iPhone: первая установка с Windows
+
+1. С [официального сайта Sideloadly](https://sideloadly.io/) установи Windows-версию программы, а также desktop-версии **iTunes и iCloud** из блока **Before you install**.
+2. Подключи разблокированный iPhone кабелем, нажми **«Доверять этому компьютеру»**. Убедись, что телефон появился в iTunes и Sideloadly.
+3. Из GitHub-артефакта `KittyHelper-iPhone-unsigned-…` извлеки **`KittyHelper-ios-unsigned.ipa`** и перетащи его в Sideloadly. Нужен IPA, а не ZIP.
+4. Выбери iPhone и свой Apple Account, включи **Automatic Refresh**, нажми **Start**. Пароль и код подтверждения вводи только самостоятельно в программе.
+5. При запросе включи на iPhone **Настройки → Конфиденциальность и безопасность → Режим разработчика**. Доверие разработчику — **Основные → VPN и управление устройством**.
+
+IPA из GitHub не подписан: установить его напрямую через Safari нельзя. Сначала его подписывает Sideloadly твоим Apple Account.
+
+### iPhone: продлевать подпись по Wi-Fi
+
+1. Пока кабель подключён, в iTunes открой **значок iPhone → Обзор → Параметры → «Синхронизировать с этим iPhone по Wi-Fi»**. Нажми **«Применить» / «Синхронизировать»**.
+2. Оставь **Sideloadly Daemon** в автозагрузке Windows и проверь, что для KittyHelper включён **Automatic Refresh**.
+3. Отключи кабель. Компьютер и iPhone должны быть в одной локальной сети; телефон должен оставаться доступен в Sideloadly. Если не виден — включи его экран и открой iTunes.
+
+Бесплатная подпись действует **7 дней**. Daemon пытается продлить её заранее, когда компьютер включён, имеет интернет и видит iPhone по Wi-Fi или USB. При пропущенном продлении приложение перестанет открываться до переподписи. [Инструкция Sideloadly](https://sideloadly.io/faq).
+
+### iPhone: установить новую версию
+
+1. После следующего push в `main` скачай и распакуй новый iPhone-артефакт.
+2. Открой новый IPA в Sideloadly, используй **тот же Apple Account и Bundle ID**, оставь **Automatic Refresh** включённым и установи поверх старой версии.
+
+**Приложение не удаляй:** так сохраняется локальная база. Автопродление подписи не скачивает новые версии из GitHub — новый IPA нужно один раз установить через Sideloadly. Подробности и устранение ошибок — в [docs/builds.md](docs/builds.md).
 
 ## Как пользоваться
 
@@ -110,17 +159,15 @@ npm run doctor
 
 В Android API 35 эмуляторе проверены сохранение операции и обновление итогов, создание и выполнение привычки, годовая статистика, переключение темы, системный выбор CSV/XLSX, импорт с созданием категории и распознавание повторов между форматами. Напоминание прошло запрос разрешения и зарегистрировано в Android AlarmManager; доставка на физических устройствах и поведение разных производителей требуют отдельной проверки.
 
-Native iOS build и тестирование на iPhone локально не выполнялись. В `.github/workflows/ci.yml` настроены проверки кода и сборки Android/iOS; результат их запуска на GitHub зависит от среды runner. Maestro smoke-сценарий добавлен, но здесь не запускался. Для него установите Maestro, запустите development build с работающим Metro и выполните `npm run test:e2e` на отдельном тестовом устройстве. Сценарий создаёт тестовые записи.
+Native iOS build и тестирование на iPhone локально не выполнялись. В `.github/workflows/ci.yml` настроены проверки кода, native-проверки pull request и release-сборки после push в `main`; результат их запуска на GitHub зависит от среды runner. Проверки упаковки и подписи: `npm run test:build` (дополнительно нужен Python). Maestro smoke-сценарий добавлен, но здесь не запускался. Для него установите Maestro, запустите development build с работающим Metro и выполните `npm run test:e2e` на отдельном тестовом устройстве. Сценарий создаёт тестовые записи.
 
 `npm audit --omit=dev` на момент проверки сообщает 18 moderate, 0 high и 0 critical проблем в дереве зависимостей; обновления следует проверять вместе с совместимостью Expo. Overrides для glob/minimatch зафиксированы в package.json. Не применять `npm audit fix --force`, понижающий SDK.
 
-## Сборки и репозиторий
+## Репозиторий
 
 Native-каталоги `android/` и `ios/` генерируются Expo CNG и исключены из Git. Собственный native-код находится в `modules/`, изменения конфигурации — в `plugins/`. Lockfile, ресурсы приложения, CI и настройки редактора включены в проект. Секреты, базы, выписки, ключи подписи и артефакты сборок исключены через `.gitignore`.
 
-Для сборки с встроенным JS без Metro используйте release-вариант (`npx expo run:android --variant release`) или EAS profile `preview`. Локальная release-сборка из сгенерированного шаблона не заменяет настройку производственной подписи для магазина.
-
-Профили EAS разделяют package/bundle identifiers через `APP_VARIANT`: `development` → `app.kittyhelper.mobile.dev`, `preview` → `app.kittyhelper.mobile.preview`, `production` → `app.kittyhelper.mobile`. Без переменной используется основной идентификатор. Для отдельной локальной dev-базы в PowerShell перед сборкой задайте `$env:APP_VARIANT='development'` и используйте ту же переменную при запуске Metro. Идентификаторы нужно согласовать со своими store accounts перед публикацией.
+Альтернативные профили EAS находятся в `eas.json`; выбранный GitHub workflow их не использует. `APP_VARIANT` разделяет идентификаторы dev/preview/production. Для отдельной локальной dev-базы в PowerShell задай `$env:APP_VARIANT='development'` перед сборкой и запуском Metro. Все release-сборки из GitHub используют постоянный ID `app.kittyhelper.mobile`.
 
 `npm ci` автоматически генерирует встроенный Excel HTML из установленного SheetJS. Он не требует доступа к сети при работе приложения. Оптимизированные изображения уже находятся в `assets/`; пересоздание из оригиналов `docs/src/` — `npm run assets` (Python + Pillow). Сторонние лицензии перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); проект пока помечен `UNLICENSED`.
 

@@ -52,7 +52,13 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.js', 'scripts/**/*.cjs', 'plugins/**/*.js', '*.js'],
+    files: [
+      'scripts/**/*.js',
+      'scripts/**/*.cjs',
+      'tests/build/**/*.cjs',
+      'plugins/**/*.js',
+      '*.js',
+    ],
     languageOptions: {
       globals: {
         module: 'readonly',

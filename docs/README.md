@@ -14,6 +14,7 @@ KittyHelper — мобильный суперапп на React Native: фина�
 | [integrations.md](integrations.md) | Техническая реализация импорта Т-Банка, уведомлений и платформенных интеграций |
 | [development.md](development.md) | Подготовка среды, порядок реализации, best practices, тесты, CI и выпуск |
 | [implementation.md](implementation.md) | Фактические решения адаптеров и отличия примеров от реализации v1 |
+| [builds.md](builds.md) | GitHub release APK/IPA из main, Android Secrets, подпись iPhone на Windows и обновления |
 
 В [src](src/) лежат оригинальные пользовательские изображения, скопированные для документации. Они не являются готовыми оптимизированными ресурсами приложения.
 

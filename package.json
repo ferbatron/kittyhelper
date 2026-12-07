@@ -1,0 +1,92 @@
+{
+  "name": "kittyhelper",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest",
+    "test:ci": "jest --runInBand",
+    "test:contracts": "jest --runInBand --testPathPatterns=contracts",
+    "test:e2e": "maestro test e2e",
+    "test:build": "node --test tests/build/*.test.cjs && python -m unittest discover -s tests/build -p test_*.py",
+    "android:key": "node scripts/create-android-key.cjs",
+    "doctor": "expo-doctor",
+    "assets": "python scripts/prepare_assets.py",
+    "postinstall": "node scripts/prepare-workbook-worker.cjs"
+  },
+  "dependencies": {
+    "@expo/ui": "~58.1.0",
+    "@gorhom/bottom-sheet": "5.2.14",
+    "@hookform/resolvers": "^5.2.0",
+    "@noble/hashes": "1.8.0",
+    "@tanstack/react-query": "^5.90.0",
+    "expo": "~58.1.1",
+    "expo-asset": "~58.0.21",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.22",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.16",
+    "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
+    "expo-linear-gradient": "~58.0.4",
+    "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
+    "expo-notifications": "~58.1.11",
+    "expo-router": "~58.0.34",
+    "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.18",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "lucide-react-native": "^0.577.0",
+    "papaparse": "^5.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-hook-form": "^7.62.0",
+    "react-native": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-svg": "15.16.0",
+    "react-native-webview": "14.0.1",
+    "react-native-worklets": "0.13.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.1.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "^30.0.0",
+    "@types/papaparse": "^5.3.16",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "~58.0.0",
+    "eslint": "^9.36.0",
+    "eslint-config-expo": "~58.0.4",
+    "expo-doctor": "1.21.9",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "prettier": "^3.6.2",
+    "typescript": "~6.0.3"
+  },
+  "expo": {
+    "autolinking": {
+      "nativeModulesDir": "./modules"
+    }
+  },
+  "overrides": {
+    "glob@>=9.0.0 <15.0.2": "15.0.2",
+    "minimatch@>=7.0.0 <11.0.10": "11.0.10"
+  },
+  "license": "UNLICENSED"
+}

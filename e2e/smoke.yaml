@@ -1,0 +1,29 @@
+appId: app.kittyhelper.mobile
+---
+- launchApp
+- assertVisible: 'Всё под лапкой'
+- tapOn:
+    id: 'open-finance'
+- tapOn:
+    id: 'add-button'
+- tapOn:
+    id: 'operation-amount'
+- inputText: '123.45'
+- hideKeyboard
+- tapOn: 'Категория: Выберите'
+- tapOn: 'Продукты'
+- tapOn:
+    id: 'save-operation'
+- assertVisible: 'Последние операции'
+- tapOn: 'Все приложения'
+- tapOn:
+    id: 'open-habits'
+- tapOn:
+    id: 'add-button'
+- tapOn:
+    id: 'habit-name'
+- inputText: 'Read a book'
+- hideKeyboard
+- tapOn:
+    id: 'save-habit'
+- assertVisible: 'Read a book'

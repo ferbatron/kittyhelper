@@ -1,0 +1,11 @@
+node_modules
+.expo
+android
+ios
+package-lock.json
+docs/src
+assets
+coverage
+artifacts
+
+docs/**/*.md
